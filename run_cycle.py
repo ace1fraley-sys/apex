@@ -43,7 +43,7 @@ def balances() -> dict:
                 vault += amt
             elif ev == "WITHDRAW_FROM_VAULT":
                 vault -= amt
-    return {"operating": round(op, 8), "vault": round(vault, 8)}
+    return {"operating": round(max(0.0, op), 8), "vault": round(max(0.0, vault), 8)}
 
 def fetch_spot_price(coin_id: str = "litecoin", vs_currency: str = "usd") -> float | None:
     url = f"https://api.coingecko.com/api/v3/simple/price?ids={coin_id}&vs_currencies={vs_currency}"
@@ -70,7 +70,6 @@ def momentum_score_from_history(default_score: float = 0.56) -> float:
     if len(prices) < 2 or prices[-2] <= 0:
         return default_score
     pct_change = (prices[-1] - prices[-2]) / prices[-2]
-    # Map small percentage moves into [0.25, 0.85]
     score = 0.55 + (pct_change * 20.0)
     return round(max(0.25, min(0.85, score)), 4)
 
@@ -89,6 +88,10 @@ def withdraw_vault(amount: float, destination_note: str = "Personal wallet") -> 
     )
     print("Vault balances after withdrawal:", balances())
     return entry
+
+def trigger_live_vault_sweep(amount: float, confirm_live: bool = False) -> dict:
+    from executor import execute_action
+    return execute_action("vault_sweep", amount, command=None, confirm_live=confirm_live)
 
 def run_step(
     score: float | None = None,
