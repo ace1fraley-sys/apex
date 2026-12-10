@@ -122,12 +122,14 @@ def run_step(
 
     bal = balances()
     if bal["operating"] >= sweep_min and bal["operating"] > 0:
+        sweep_amt = bal["operating"]
         log_ledger(
             "SWEEP_TO_VAULT",
-            bal["operating"],
+            sweep_amt,
             f"Threshold {sweep_min} reached ({'LIVE' if live else 'DRY_RUN'})",
             dry_run=not live,
         )
+        trigger_live_vault_sweep(sweep_amt, confirm_live=live)
         bal = balances()
 
     print("Balances:", bal)
